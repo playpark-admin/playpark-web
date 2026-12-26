@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PlayPark — 파크골프를 200% 즐기는 방법</title>
-  <meta name="description" content="스코어카드부터 AI 분석, 전국 골프장 정보까지 파크골프의 모든 것을 한 앱에서. PlayPark 앱을 무료로 다운로드하세요." />
+  <title>플레이파크 | 파크골프 매거진과 앱, 대회·매장 서비스</title>
+  <meta name="description" content="플레이파크 매거진에서 파크골프 현장 이야기와 경기 정보를 만나보세요. 스코어카드와 골프장 찾기, 대회 운영과 무인매장 예약 서비스도 이용할 수 있습니다." />
   <meta property="og:type"        content="website" />
-  <meta property="og:title"       content="PlayPark — 파크골프를 200% 즐기는 방법" />
-  <meta property="og:description" content="스코어카드부터 AI 분석, 전국 골프장 정보까지 파크골프의 모든 것을 한 앱에서." />
+  <meta property="og:title"       content="플레이파크 | 파크골프 매거진과 앱, 대회·매장 서비스" />
+  <meta property="og:description" content="플레이파크 매거진에서 파크골프 현장 이야기와 경기 정보를 만나보세요. 스코어카드와 골프장 찾기, 대회 운영과 무인매장 예약 서비스도 이용할 수 있습니다." />
   <meta property="og:image"       content="https://playpark.app/assets/images/og-image.jpg" />
   <meta property="og:url"         content="https://playpark.app/" />
   <meta property="og:locale"      content="ko_KR" />
@@ -63,6 +63,10 @@
     "publisher": { "@type": "Organization", "name": "(주)7데이즈" }
   }
   </script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css" />
+  <script defer src="/src/js/site-navigation.js"></script>
+  <link rel="stylesheet" href="/magazine/style.css">
+  <script defer src="/magazine/home.js"></script>
 </head>
 
 <body class="antialiased selection:bg-brand/20">
@@ -76,6 +80,7 @@
 
       <div class="hidden items-center gap-1 lg:flex">
         <ul class="flex items-center gap-1" role="list">
+          <li><a href="/magazine/" class="nav-link">매거진</a></li>
           <li><a href="pages/guide.html" class="nav-link">플레이파크 앱</a></li>
           <li><a href="https://parkplayer.playpark.app/" class="nav-link">파크 플레이어 게임</a></li>
           <li><a href="pages/store.html" class="nav-link">무인매장</a></li>
@@ -84,7 +89,10 @@
         </ul>
         <span class="mx-1 hidden h-4 w-px bg-black/10 xl:block" aria-hidden="true"></span>
         <ul class="hidden items-center gap-1 xl:flex" role="list">
-          <li><a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="link-external">관리자센터<iconify-icon icon="solar:arrow-right-up-linear" class="text-xs"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a></li>
+          <li class="site-nav-group" data-site-submenu="admin" data-menu-layout="desktop">
+            <div class="site-nav-parent"><a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="link-external">관리자센터<iconify-icon icon="solar:arrow-right-up-linear" class="text-xs"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="desktop-admin-submenu" aria-label="관리자센터 하위메뉴 열기" data-menu-name="관리자센터"><iconify-icon icon="solar:alt-arrow-down-linear" aria-hidden="true"></iconify-icon></button></div>
+            <ul id="desktop-admin-submenu" class="site-submenu" aria-label="관리자센터 하위메뉴" hidden><li><a href="/magazine/admin.html">매거진 관리자</a></li></ul>
+          </li>
           <li><a href="https://league.playpark.app" target="_blank" rel="noopener" class="link-external">대회관리시스템<iconify-icon icon="solar:arrow-right-up-linear" class="text-xs"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a></li>
         </ul>
       </div>
@@ -109,6 +117,7 @@
       </button>
     </div>
     <nav class="flex flex-col gap-2 overflow-y-auto px-6 pb-10 pt-4" aria-label="모바일 네비게이션">
+      <a href="/magazine/" class="mobile-nav-link">매거진</a>
       <a href="pages/guide.html" class="mobile-nav-link">플레이파크 앱</a>
       <a href="https://parkplayer.playpark.app/" class="mobile-nav-link">파크 플레이어 게임</a>
       <a href="pages/store.html" class="mobile-nav-link">무인매장</a>
@@ -116,11 +125,14 @@
       <a href="pages/partnership.html" class="mobile-nav-link">제휴문의</a>
 
       <div class="mt-2 flex flex-col gap-1 border-t border-black/10 pt-4">
-        <a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="mobile-link-external">
+        <div class="site-mobile-group" data-site-submenu="admin" data-menu-layout="mobile">
+            <div class="site-mobile-parent"><a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="mobile-link-external">
           관리자센터
           <iconify-icon icon="solar:arrow-right-up-linear" class="text-xl"></iconify-icon>
           <span class="sr-only">(새 창에서 열림)</span>
-        </a>
+        </a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="mobile-admin-submenu" aria-label="관리자센터 하위메뉴 열기" data-menu-name="관리자센터"><iconify-icon icon="solar:alt-arrow-down-linear" aria-hidden="true"></iconify-icon></button></div>
+            <ul id="mobile-admin-submenu" class="site-submenu" aria-label="관리자센터 하위메뉴" hidden><li><a href="/magazine/admin.html">매거진 관리자</a></li></ul>
+          </div>
         <a href="https://league.playpark.app" target="_blank" rel="noopener" class="mobile-link-external">
           대회관리시스템
           <iconify-icon icon="solar:arrow-right-up-linear" class="text-xl"></iconify-icon>
@@ -139,6 +151,7 @@
   </div>
 
   <main id="main">
+    <div id="pp-magazine"></div>
 
     <!-- ===== 히어로 — 에디토리얼 스플릿 ===== -->
     <section class="relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-28" aria-labelledby="hero-title">

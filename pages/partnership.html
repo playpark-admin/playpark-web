@@ -18,6 +18,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="../dist/output.css" />
   <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css" />
+  <script defer src="/src/js/site-navigation.js"></script>
 </head>
 <body class="antialiased selection:bg-brand/20">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">본문 바로가기</a>
@@ -30,6 +32,7 @@
 
       <div class="hidden items-center gap-1 lg:flex">
         <ul class="flex items-center gap-1" role="list">
+          <li><a href="/magazine/" class="nav-link">매거진</a></li>
           <li><a href="guide.html" class="nav-link">플레이파크 앱</a></li>
           <li><a href="https://parkplayer.playpark.app/" class="nav-link">파크 플레이어 게임</a></li>
           <li><a href="store.html" class="nav-link">무인매장</a></li>
@@ -38,7 +41,10 @@
         </ul>
         <span class="mx-1 hidden h-4 w-px bg-black/10 xl:block" aria-hidden="true"></span>
         <ul class="hidden items-center gap-1 xl:flex" role="list">
-          <li><a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="link-external">관리자센터<iconify-icon icon="solar:arrow-right-up-linear" class="text-xs"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a></li>
+          <li class="site-nav-group" data-site-submenu="admin" data-menu-layout="desktop">
+            <div class="site-nav-parent"><a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="link-external">관리자센터<iconify-icon icon="solar:arrow-right-up-linear" class="text-xs"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="desktop-admin-submenu" aria-label="관리자센터 하위메뉴 열기" data-menu-name="관리자센터"><iconify-icon icon="solar:alt-arrow-down-linear" aria-hidden="true"></iconify-icon></button></div>
+            <ul id="desktop-admin-submenu" class="site-submenu" aria-label="관리자센터 하위메뉴" hidden><li><a href="/magazine/admin.html">매거진 관리자</a></li></ul>
+          </li>
           <li><a href="https://league.playpark.app" target="_blank" rel="noopener" class="link-external">대회관리시스템<iconify-icon icon="solar:arrow-right-up-linear" class="text-xs"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a></li>
         </ul>
       </div>
@@ -63,6 +69,7 @@
       </button>
     </div>
     <nav class="flex flex-col gap-2 overflow-y-auto px-6 pb-10 pt-4" aria-label="모바일 네비게이션">
+      <a href="/magazine/" class="mobile-nav-link">매거진</a>
       <a href="guide.html" class="mobile-nav-link">플레이파크 앱</a>
       <a href="https://parkplayer.playpark.app/" class="mobile-nav-link">파크 플레이어 게임</a>
       <a href="store.html" class="mobile-nav-link">무인매장</a>
@@ -70,11 +77,14 @@
       <a href="partnership.html" class="mobile-nav-link-active" aria-current="page">제휴문의</a>
 
       <div class="mt-2 flex flex-col gap-1 border-t border-black/10 pt-4">
-        <a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="mobile-link-external">
+        <div class="site-mobile-group" data-site-submenu="admin" data-menu-layout="mobile">
+            <div class="site-mobile-parent"><a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="mobile-link-external">
           관리자센터
           <iconify-icon icon="solar:arrow-right-up-linear" class="text-xl"></iconify-icon>
           <span class="sr-only">(새 창에서 열림)</span>
-        </a>
+        </a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="mobile-admin-submenu" aria-label="관리자센터 하위메뉴 열기" data-menu-name="관리자센터"><iconify-icon icon="solar:alt-arrow-down-linear" aria-hidden="true"></iconify-icon></button></div>
+            <ul id="mobile-admin-submenu" class="site-submenu" aria-label="관리자센터 하위메뉴" hidden><li><a href="/magazine/admin.html">매거진 관리자</a></li></ul>
+          </div>
         <a href="https://league.playpark.app" target="_blank" rel="noopener" class="mobile-link-external">
           대회관리시스템
           <iconify-icon icon="solar:arrow-right-up-linear" class="text-xl"></iconify-icon>

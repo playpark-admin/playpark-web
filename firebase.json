@@ -31,7 +31,12 @@
       { "source": "/poster", "destination": "/", "type": 301 },
       { "source": "/video", "destination": "/pages/guide.html", "type": 301 }
     ],
+    "rewrites": [
+      { "source": "/magazine-api", "function": { "functionId": "playParkMagazine", "region": "asia-northeast3" } }
+    ],
     "headers": [
+      { "source": "/magazine/**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "/magazine/admin.html", "headers": [{ "key": "Referrer-Policy", "value": "no-referrer" }] },
       {
         "source": "**/*.@(png|jpg|jpeg|webp|avif|svg|woff2)",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
