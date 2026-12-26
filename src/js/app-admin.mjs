@@ -1,4 +1,4 @@
-import {pairing} from './admin-pairing.mjs';
+import {pairing} from './admin-pairing.mjs?v=6g';
 import {emulator} from './admin-android.mjs';
 import {resourcePanel} from './admin-resources.mjs';
 let unplug;
@@ -59,8 +59,70 @@ function overview({admins,waiting,reported,advert,poster,credits}) {
   bar.value=used;
   byId('credits').textContent=month+' · '+(limit>0?(used*100/limit).toFixed(1)+'% 사용':limit===0?'한도 0':'월 한도 미설정');
 }
+
+let magazine=null, pendingMagazine=false;
+const noticeService=msg=>{byId('service-state').textContent=msg;};
+function endMagazine(){
+  if(magazine&&!magazine.closed)magazine.postMessage({type:'pp-center-logout'},location.origin);
+  magazine=null;
+  pendingMagazine=false;
+  noticeService('');
+}
+function choose(view){
+  const sections={overview:'overview-view',emulator:'emulator-slot',resources:'resource-view'};
+  if(!Object.hasOwn(sections,view))view='overview';
+  for(const [id,section] of Object.entries(sections))byId(section).hidden=id!==view;
+  for(const button of panel.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',button.dataset.view===view?'true':'false');
+}
+function serviceCheck(active){
+  if(!active)return;
+  request('services',{token:active}).then(({magazine:allowed})=>{
+    if(token!==active)return;
+    noticeService(allowed?'':'매거진 관리 권한이 연결되지 않았습니다. 매거진 관리자에서 전용 계정으로 로그인할 수 있습니다.');
+  }).catch(()=>{if(token===active)noticeService('매거진 관리자를 열 때 권한을 다시 확인합니다.');});
+}
+function showCenter(){
+  choose(location.hash.slice(1));
+  if(location.hash==='#magazine')byId('open-magazine').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+for(const btn of panel.querySelectorAll('[data-view]')){
+  btn.onclick=()=>{
+    choose(btn.dataset.view);
+    history.replaceState(null,'',location.pathname+location.search+'#'+btn.dataset.view);
+  };
+}
+window.addEventListener('hashchange',()=>{if(token)showCenter();});
+byId('open-magazine').onclick=()=>{
+  if(!token||ends<=Date.now())return tick();
+  if(magazine&&!magazine.closed){
+    try{if(magazine.location.origin===location.origin&&magazine.location.pathname==='/magazine/admin.html'){magazine.focus();return;}}catch{}
+  }
+  pendingMagazine=true;
+  magazine=window.open('/magazine/admin.html#center','_blank');
+  if(!magazine){pendingMagazine=false;noticeService('브라우저에서 이 사이트의 새 창을 허용한 뒤 다시 선택해 주세요.');}
+};
+window.addEventListener('message',async event=>{
+  if(!pendingMagazine||!magazine||event.origin!==location.origin||event.source!==magazine||event.data?.type!=='pp-magazine-ready')return;
+  pendingMagazine=false;
+  const active=token,child=magazine;
+  if(!active||ends<=Date.now())return;
+  const valid=()=>{
+    try{return token===active&&ends>Date.now()&&magazine===child&&!child.closed&&child.location.origin===location.origin&&child.location.pathname==='/magazine/admin.html';}catch{return false;}
+  };
+  if(!valid())return;
+  try{
+    const {ticket}=await request('magazineTicket',{token:active});
+    if(typeof ticket!=='string'||!/^[\w-]{43}$/.test(ticket))throw new Error('invalid');
+    if(valid())child.postMessage({type:'pp-magazine-ticket',ticket},location.origin);
+  }catch{
+    if(valid())child.postMessage({type:'pp-magazine-denied'},location.origin);
+  }
+});
+
 function close(message='',revoke=true) {
   const current=token;
+  endMagazine();
   epoch++;
   unplug?.();unplug=null;
   clearInterval(timer);
@@ -79,6 +141,7 @@ function close(message='',revoke=true) {
 async function refresh() {
   const active=token;
   if(!active) return;
+  serviceCheck(active);
   byId('refresh').disabled=true;
   byId('result').textContent='운영 정보를 불러오는 중입니다.';
   try {
@@ -87,10 +150,14 @@ async function refresh() {
     days=usage.days;
     overview(totals);
     resourcePanel(byId('resources'),totals.resources);
+    byId('no-resources').hidden=!byId('resources').hidden;
     renderPeriod();
     byId('result').textContent='최근 조회 '+new Date().toLocaleTimeString('ko-KR')+' · 앱에서 관리 설정을 변경할 수 있습니다.';
   } catch(e) {
-    if(token===active) close(e.message==='denied'?'세션이 만료되었거나 관리자 권한이 없습니다.':'운영 정보를 불러오지 못했습니다. 연결을 확인해 주세요.');
+    if(token===active){
+      if(['denied','expired'].includes(e.message))close('세션이 만료되었거나 관리자 권한이 없습니다.');
+      else byId('result').textContent='운영 정보를 불러오지 못했습니다. 새로고침을 눌러 주세요.';
+    }
   } finally {byId('refresh').disabled=false;}
 }
 function tick(){
@@ -123,7 +190,7 @@ function enter(session) {
   const granted=token;
   try {
     unplug=emulator(byId('emulator-slot'),challenge=>request('emulatorProof',{token:granted,challenge}));
-    if(location.hash==='#emulator')byId('connect-device').focus();
+    showCenter();
     refresh();
   }catch{
     if(attempt===epoch)close('앱 에뮬레이터를 열 수 없습니다. 다시 시도해 주세요.');
@@ -136,10 +203,10 @@ const link=pairing({
     start.disabled=state==='loading';
     start.hidden=waiting;
     cancel.hidden=!waiting;
-    byId('code').textContent=waiting?code.slice(0,4)+' '+code.slice(4):'–––– ––––';
+    byId('code').textContent=waiting?code.slice(0,3)+' '+code.slice(3):'––– –––';
     byId('code').setAttribute('aria-label',waiting?'인증 코드 '+code.split('').join(' '):'인증 코드 발급 전');
     const help=byId('help');
-    help.textContent=waiting?(pending?'연결 재시도 중':'앱 승인 대기 중')+' · 남은 시간 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'휴대폰에 입력할 8자리 코드입니다. 유효 시간은 3분입니다.';
+    help.textContent=waiting?(pending?'연결 재시도 중':'앱 승인 대기 중')+' · 남은 시간 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'휴대폰에 입력할 6자리 코드입니다. 유효 시간은 3분입니다.';
     const alert=byId('notice');
     if(alert.textContent!==(message||''))alert.textContent=message||'';
     start.textContent=state==='loading'?'발급 중…':message?'다시 받기':'인증 코드 받기';
@@ -152,3 +219,16 @@ byId('refresh').onclick=refresh;
 byId('period').onclick=e=>{if(e.target.dataset.days){period=Number(e.target.dataset.days);renderPeriod();}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
 window.addEventListener('pagehide',()=>close('',true));
+
+function useServiceLink(e){
+  if(!token||e.button!==0||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+  const a=e.target.closest('a[href]');
+  if(!a||a.origin!==location.origin||a.pathname!==location.pathname||a.target==='_blank')return;
+  if(!['','#emulator','#magazine'].includes(a.hash))return;
+  e.preventDefault();
+  history.replaceState(null,'',location.pathname+location.search+a.hash);
+  if(a.hash==='#magazine'){
+    byId('open-magazine').click();
+  }else showCenter();
+}
+document.addEventListener('click',useServiceLink);

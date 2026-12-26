@@ -63,7 +63,7 @@ export function pairing({call, session, ui, clock=Date.now, schedule=setTimeout,
     try{
       const data=await call('start',{});
       if(id!==generation)return cancel(data.requestToken);
-      if(typeof data.code!=='string'||!/^\d{8}$/.test(data.code)||!/^[\w-]{43}$/.test(data.requestToken)||
+      if(typeof data.code!=='string'||!/^\d{6}$/.test(data.code)||!/^[\w-]{43}$/.test(data.requestToken)||
         !Number.isSafeInteger(data.ttl)||data.ttl<1||data.ttl>180)throw new Error('invalid');
       active={requestToken:data.requestToken,code:data.code,end:issued+data.ttl*1000};
       countdown(id);

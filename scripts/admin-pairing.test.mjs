@@ -5,7 +5,7 @@ import {pairing} from '../src/js/admin-pairing.mjs';
 function harness(overrides={}) {
   let now=0;
   const calls=[], screens=[], logins=[], timers=new Map();
-  const api={start:()=>({code:'01234567',requestToken:'r'.repeat(43),ttl:180}),
+  const api={start:()=>({code:'012345',requestToken:'r'.repeat(43),ttl:180}),
     poll:()=>({status:'pending'}),cancel:()=>({}),logout:()=>({}),...overrides};
   const ctrl=pairing({
     call:async(k,a)=>{calls.push(k);return api[k](a);},
@@ -30,7 +30,7 @@ test('keep leading zero and finish only after exchange',async()=>{
     assert.equal(requestToken,'r'.repeat(43));return ++checks===1?{status:'pending'}:approved;
   }});
   await h.ctrl.start();
-  assert.deepEqual(h.screens.at(-1),{state:'waiting',code:'01234567',left:180,pending:undefined});
+  assert.deepEqual(h.screens.at(-1),{state:'waiting',code:'012345',left:180,pending:undefined});
   await h.run(3000);assert.equal(h.logins.length,0);
   await h.run(3000);assert.deepEqual(h.logins,[approved]);assert.equal(h.timers.size,0);
 });
@@ -46,14 +46,14 @@ test('cancellation while the approved response is in transit revokes the session
 });
 test('reissue ignores an earlier response and cancels its request', async()=>{
   let resolve;let count=0;
-  const h=harness({start:()=>++count===1?new Promise(r=>{resolve=r;}):{code:'00000002',requestToken:'b'.repeat(43),ttl:180}});
+  const h=harness({start:()=>++count===1?new Promise(r=>{resolve=r;}):{code:'000002',requestToken:'b'.repeat(43),ttl:180}});
   const first=h.ctrl.start();await Promise.resolve();
-  await h.ctrl.start();resolve({code:'00000001',requestToken:'a'.repeat(43),ttl:180});await first;
-  assert.deepEqual(h.calls,['start','start','cancel']);assert.equal(h.screens.at(-1).code,'00000002');
+  await h.ctrl.start();resolve({code:'000001',requestToken:'a'.repeat(43),ttl:180});await first;
+  assert.deepEqual(h.calls,['start','start','cancel']);assert.equal(h.screens.at(-1).code,'000002');
 });
 test('invalid codes, excessive lifetime and denial never establish sessions',async()=>{
-  for (const extra of [{code:'1234567'},{ttl:181},{requestToken:'wrong'}]) {
-    const h=harness({start:()=>({code:'01234567',requestToken:'m'.repeat(43),ttl:180,...extra})});
+  for (const extra of [{code:'12345'},{code:'1234567'},{code:'12345678'},{ttl:181},{requestToken:'wrong'}]) {
+    const h=harness({start:()=>({code:'012345',requestToken:'m'.repeat(43),ttl:180,...extra})});
     await h.ctrl.start();assert.equal(h.screens.at(-1).state,'idle');assert.equal(h.timers.size,0);
   }
   const h=harness({poll:()=>{throw Error('denied');}});

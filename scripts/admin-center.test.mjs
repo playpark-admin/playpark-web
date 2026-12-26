@@ -10,6 +10,7 @@ test('desktop and mobile admin menus both open the emulator login',()=>{
     for (const layout of ['desktop','mobile']) {
       const menu=body.split('<ul id="'+layout+'-admin-submenu"')[1]?.split('</ul>')[0];
       assert.ok(menu?.includes('무인매장 관리자'), file);
+      assert.ok(menu.includes('/pages/app-admin.html#magazine')&&menu.includes('대회 운영 관리자')&&menu.includes('PlayPark 업무관리'),file);
       assert.equal(menu.split('href="/pages/app-admin.html#emulator"').length,2,file);
     }
   }
@@ -72,7 +73,7 @@ test('external materials require an authorized response and allow only known HTT
 });
 test('the admin page uses the product site and PC-issued codes',()=>{
  const html=read('pages/app-admin.html');
- for (const item of ['/dist/output.css','site-navigation.css','id="nav"','id="mobileMenu"','assets/images/logo.webp','assets/images/mascot-app.webp','btn-primary','초대 및 인증 코드 입력','8자리','id="cancel-code"']) assert.ok(html.includes(item),item);
+ for (const item of ['/dist/output.css','site-navigation.css','id="nav"','id="mobileMenu"','assets/images/logo.webp','assets/images/mascot-app.webp','btn-primary','초대 및 인증 코드 입력','6자리','id="cancel-code"']) assert.ok(html.includes(item),item);
  assert.doesNotMatch(html,/mp-header|magazine\/style|홈페이지 연결|12자리|<input/);
  assert.equal(html.split('aria-current="page"').length,3);
  for (const f of ['src/js/app-admin.mjs','scripts/admin-emulator.mjs'])assert.ok(read(f).includes('cloudfunctions.net/appAdminLogin'));
@@ -80,4 +81,11 @@ test('the admin page uses the product site and PC-issued codes',()=>{
 test('recognize exact dedicated emulator name with Windows adb CR CR LF',()=>{
   for(const eol of ['\r\r\n','\r\n','\n']) assert.ok(isDedicatedName(Buffer.from('PlayPark_API_36'+eol+'OK'+eol)));
   for(const other of ['PlayPark_API_36_2','device\r\nPlayPark_API_36','PlayPark_API_35','', ' PlayPark_API_36']) assert.equal(isDedicatedName(other),false);
+});
+
+test('integrated center isolates magazine session exchange',()=>{
+  const html=read('pages/app-admin.html'),src=read('src/js/app-admin.mjs');
+  for(const label of ['앱 운영 현황','앱 에뮬레이터','외부 자료','매거진 관리자','무인매장 관리자','대회 운영 관리자','PlayPark 업무관리'])assert.ok(html.split('id="panel"')[1].includes(label),label);
+  for(const contract of ['event.origin!==location.origin','event.source!==magazine','magazineTicket','pp-center-logout'])assert.ok(src.includes(contract));
+  assert.doesNotMatch(src,/sessionStorage|localStorage|postMessage\(.*["']\*["']|ticket=/);
 });

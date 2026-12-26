@@ -104,3 +104,14 @@ progress{width:100%;accent-color:var(--green)}
 
 #code{display:block;font-size:clamp(22px,2.3vw,30px);font-weight:750;line-height:1.25;letter-spacing:.12em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #login button[hidden]{display:none}
+
+#panel [hidden]{display:none!important}
+.service-login{margin-top:18px;font-size:14px;color:#515663;text-align:center}.service-login summary{cursor:pointer;font-weight:650;padding:5px}
+.service-login div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.service-login a{display:flex;align-items:center;justify-content:center;min-height:44px;background:#f7f7f5;border-radius:12px;color:#222;word-break:keep-all}
+.center-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-bottom:1px solid var(--edge);padding:4px 0 16px}
+#panel .center-menu button{border-radius:16px;font-weight:750;font-size:17px;padding:16px 6px;border:1px solid var(--edge);background:#fff;color:var(--ink);letter-spacing:-.03em}
+#panel .center-menu button:is(:hover,:focus-visible){background:#fffaeb;border-color:#cda426}
+#panel .center-menu button[aria-pressed=true]{color:#291e00;background:#f9e9ac;border-color:#c69b13}
+.center-links{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:12px 0 16px;font-size:15px}.center-links>span{font-size:14px;color:#616570}.center-links a{font-weight:650;padding:7px 0}.center-links a:hover,.service-login a:hover{text-decoration:underline}
+#service-state:not(:empty){margin:12px 0 0}#service-state:empty{display:none}
+@media(max-width:720px){.center-menu{grid-template-columns:repeat(2,minmax(0,1fr))}#panel .center-menu button{padding:13px 2px;font-size:15px}.center-links{gap:3px 14px;font-size:14px}.center-links>span{width:100%}#panel .heading h2{font-size:26px}#panel .heading button{padding:8px 12px;font-size:14px}#clock{font-size:14px}}
