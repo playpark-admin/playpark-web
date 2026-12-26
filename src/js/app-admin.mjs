@@ -60,6 +60,58 @@ function overview({admins,waiting,reported,advert,poster,credits}) {
   byId('credits').textContent=month+' · '+(limit>0?(used*100/limit).toFixed(1)+'% 사용':limit===0?'한도 0':'월 한도 미설정');
 }
 
+// Only enable services whose deployed bridge and existing access checks are verified.
+const serviceOrigins = new Map([
+  ['https://league.playpark.app','league'],
+  ['https://ppscreen.playpark.app','store'],
+].filter(([,service])=>document.documentElement.dataset[service+'Center']==='enabled'));
+const serviceWindows = new Map();
+function clearServices(){
+  for(const [child,record] of serviceWindows){
+    clearTimeout(record.wait);
+    if(!child.closed)child.postMessage({type:'pp-center-logout'},record.origin);
+  }
+  serviceWindows.clear();
+}
+function openService(e){
+  const anchor=e.target.closest('a[href]');
+  if(!token||!anchor||e.defaultPrevented||e.button!==0||anchor.pathname!=='/'||
+      !(anchor.closest('.center-menu')||anchor.closest('[data-site-submenu="admin"]')))return;
+  const origin=anchor.origin,service=serviceOrigins.get(origin);
+  if(!service)return;
+  e.preventDefault();
+  if(ends<=Date.now())return tick();
+  for(const [child,record] of serviceWindows)if(child.closed){
+    clearTimeout(record.wait);serviceWindows.delete(child);
+  }
+  const child=window.open(origin+'/center.html','_blank');
+  if(!child)return noticeService('브라우저에서 새 창을 허용한 뒤 다시 선택해 주세요.');
+  const record={origin,service,pending:true,active:token};
+  serviceWindows.set(child,record);
+  record.wait=setTimeout(()=>{
+    if(serviceWindows.get(child)!==record||!record.pending)return;
+    record.pending=false;
+    if(!child.closed)noticeService('관리 서비스가 응답하지 않습니다. 새 창을 닫고 다시 선택해 주세요.');
+  },32000);
+}
+document.addEventListener('click',openService);
+window.addEventListener('message',async event=>{
+  const child=event.source;
+  const record=serviceWindows.get(child);
+  if(!record?.pending||event.origin!==record.origin||event.data?.type!=='pp-admin-ready'||
+     event.data.service!==record.service)return;
+  record.pending=false;clearTimeout(record.wait);
+  const valid=()=>serviceWindows.get(child)===record&&!child.closed&&token===record.active&&ends>Date.now();
+  if(!valid())return;
+  try{
+    const {ticket}=await request('serviceTicket',{token,service:record.service});
+    if(typeof ticket!=='string'||!/^[\w-]{43}$/.test(ticket))throw Error('invalid');
+    if(valid())child.postMessage({type:'pp-admin-ticket',service:record.service,ticket},record.origin);
+  }catch{
+    if(valid())noticeService('관리 권한을 확인하지 못했습니다. 서비스 창을 닫고 다시 선택해 주세요.');
+  }
+});
+
 let magazine=null, pendingMagazine=false;
 const noticeService=msg=>{byId('service-state').textContent=msg;};
 function endMagazine(){
@@ -78,7 +130,7 @@ function serviceCheck(active){
   if(!active)return;
   request('services',{token:active}).then(({magazine:allowed})=>{
     if(token!==active)return;
-    noticeService(allowed?'':'매거진 관리 권한이 연결되지 않았습니다. 매거진 관리자에서 전용 계정으로 로그인할 수 있습니다.');
+    noticeService(allowed?'':'매거진 관리자는 처음 한 번 기존 계정을 확인하면 다음부터 바로 열립니다.');
   }).catch(()=>{if(token===active)noticeService('매거진 관리자를 열 때 권한을 다시 확인합니다.');});
 }
 function showCenter(){
@@ -113,9 +165,15 @@ window.addEventListener('message',async event=>{
   };
   if(!valid())return;
   try{
-    const {ticket}=await request('magazineTicket',{token:active});
+    let ticket,connect=false;
+    try{({ticket}=await request('magazineTicket',{token:active}));}
+    catch(e){
+      if(e.message!=='denied'||!valid())throw e;
+      ({ticket}=await request('magazineConnect',{token:active}));
+      connect=true;
+    }
     if(typeof ticket!=='string'||!/^[\w-]{43}$/.test(ticket))throw new Error('invalid');
-    if(valid())child.postMessage({type:'pp-magazine-ticket',ticket},location.origin);
+    if(valid())child.postMessage({type:'pp-magazine-ticket',ticket,...(connect?{connect:true}:{})},location.origin);
   }catch{
     if(valid())child.postMessage({type:'pp-magazine-denied'},location.origin);
   }
@@ -123,6 +181,7 @@ window.addEventListener('message',async event=>{
 
 function close(message='',revoke=true) {
   const current=token;
+  clearServices();
   endMagazine();
   epoch++;
   unplug?.();unplug=null;

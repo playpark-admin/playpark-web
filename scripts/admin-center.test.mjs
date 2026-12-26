@@ -4,14 +4,17 @@ import {android,handler,touch,isDedicatedName} from './admin-emulator.mjs';
 import {readFileSync} from 'node:fs';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 
-test('desktop and mobile admin menus both open the emulator login',()=>{
-  for (const file of ['app',...['about','guide','league','leagues','partnership','privacy','store','terms'].map(n=>'pages/'+n)]) {
+test('the shared dropdown keeps separate services and removes duplicate center shortcuts',()=>{
+  for (const file of ['app',...['about','app-admin','guide','league','leagues','partnership','privacy','store','terms'].map(n=>'pages/'+n)]) {
     const body=read(file+'.html');
     for (const layout of ['desktop','mobile']) {
       const menu=body.split('<ul id="'+layout+'-admin-submenu"')[1]?.split('</ul>')[0];
       assert.ok(menu?.includes('무인매장 관리자'), file);
-      assert.ok(menu.includes('/pages/app-admin.html#magazine')&&menu.includes('대회 운영 관리자')&&menu.includes('PlayPark 업무관리'),file);
-      assert.equal(menu.split('href="/pages/app-admin.html#emulator"').length,2,file);
+      assert.ok(menu.includes('대회 운영 관리자')&&menu.includes('PlayPark 업무관리'),file);
+      assert.doesNotMatch(menu,/app-admin\.html#|앱관리자|앱 관리자|에뮬레이터|매거진 관리자/,file);
+      assert.deepEqual([...menu.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]),[
+        'https://ppscreen.playpark.app/','https://league.playpark.app/','https://playpark-tasks.web.app/'
+      ],file);
     }
   }
   const page=read('pages/app-admin.html');
