@@ -47,7 +47,7 @@ export function android(adb) {
 }
 async function verify(proof,challenge) {
   const {id,expires,signature}=proof;
-  const response=await fetch('https://asia-northeast3-playpark-fd02d.cloudfunctions.net/appAdminWeb',{
+  const response=await fetch('https://asia-northeast3-playpark-fd02d.cloudfunctions.net/appAdminLogin',{
     method:'POST', headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
     body:JSON.stringify({data:{action:'emulatorCheck',challenge,id,expires,signature}})
   });

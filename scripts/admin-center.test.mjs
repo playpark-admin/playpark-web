@@ -70,17 +70,13 @@ test('external materials require an authorized response and allow only known HTT
   assert.ok(page.indexOf('id="resources"')>page.indexOf('id="emulator-slot"'));
   for (const text of [page,read('src/js/app-admin.mjs'),read('src/js/admin-resources.mjs')]) assert.doesNotMatch(text,/spreadsheets\/d\/[\w-]{22}/);
 });
-test('emulator entry uses shared homepage style, logo and menu',()=>{
-  const html=read('pages/app-admin.html');
-  assert.match(html,/href="\/magazine\/style.css/);
-  assert.match(html,/<header class="mp-header">/);
-  assert.match(html,/href="\/"><img src="\/magazine\/logo.webp"/);
-  assert.match(html,/class="mp-emulator" aria-current="page"/);
-  for(const item of ['/magazine/','/app.html','/pages/league.html','/pages/leagues.html','/pages/store.html','/pages/about.html','/pages/partnership.html']){
-    assert.ok(html.includes('href="'+item+'"'));
-  }
+test('the admin page uses the product site and PC-issued codes',()=>{
+ const html=read('pages/app-admin.html');
+ for (const item of ['/dist/output.css','site-navigation.css','id="nav"','id="mobileMenu"','assets/images/logo.webp','assets/images/mascot-app.webp','btn-primary','초대 및 인증 코드 입력','8자리','id="cancel-code"']) assert.ok(html.includes(item),item);
+ assert.doesNotMatch(html,/mp-header|magazine\/style|홈페이지 연결|12자리|<input/);
+ assert.equal(html.split('aria-current="page"').length,3);
+ for (const f of ['src/js/app-admin.mjs','scripts/admin-emulator.mjs'])assert.ok(read(f).includes('cloudfunctions.net/appAdminLogin'));
 });
-
 test('recognize exact dedicated emulator name with Windows adb CR CR LF',()=>{
   for(const eol of ['\r\r\n','\r\n','\n']) assert.ok(isDedicatedName(Buffer.from('PlayPark_API_36'+eol+'OK'+eol)));
   for(const other of ['PlayPark_API_36_2','device\r\nPlayPark_API_36','PlayPark_API_35','', ' PlayPark_API_36']) assert.equal(isDedicatedName(other),false);

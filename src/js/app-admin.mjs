@@ -1,8 +1,9 @@
+import {pairing} from './admin-pairing.mjs';
 import {emulator} from './admin-android.mjs';
 import {resourcePanel} from './admin-resources.mjs';
 let unplug;
 const labels={"home": "홈", "menu": "전체 서비스", "alarm": "알림", "notice": "공지사항", "news": "뉴스·영상", "poster": "포스터 링크", "banner": "광고 배너 링크", "parks": "골프장 찾기", "park": "골프장 상세", "reviews": "리뷰 작성", "booking": "예약·예약 지도", "screen": "스크린 매장·예약", "register": "골프장 등록·수정", "parkAnalysis": "골프장 분석", "games": "경기 목록", "general": "일반 경기", "prepare": "경기 준비·초대", "play": "스코어 기록", "score": "스코어카드", "paper": "종이카드 등록·검증", "result": "결과·순위", "history": "경기 기록", "report": "AI 분석 리포트", "diary": "파크일지", "writeDiary": "일지 작성 화면", "clubs": "동호회 찾기·가입", "clubHome": "동호회 홈", "clubNews": "소식·게시판", "clubRank": "순위·챌린지", "members": "회원·초대", "clubInfo": "동호회 정보·설정", "meetings": "모임 목록", "clubGame": "라운딩 모임", "monthly": "월례회", "social": "친목 모임", "groups": "참가자·조 편성", "community": "커뮤니티 홈", "reviewFeed": "골프장 리뷰", "magazine": "플레이파크 매거진", "showcase": "뽐내기 목록", "artwork": "뽐내기 작품 보기", "studio": "작품 만들기", "market": "장터", "talk": "파크수다·게시글", "tournaments": "대회 소식", "league": "리그매니저·대회 정보", "entry": "대회 접수", "guide": "입문 안내·용어 사전", "quiz": "퀴즈·파크골프 마스터", "mini": "미니 게임", "chat": "AI 챗봇", "profile": "내 정보", "friends": "친구", "settings": "설정·프로필 수정", "contact": "문의"};
-const endpoint='https://asia-northeast3-playpark-fd02d.cloudfunctions.net/appAdminWeb';
+const endpoint='https://asia-northeast3-playpark-fd02d.cloudfunctions.net/appAdminLogin';
 const byId=id=>document.getElementById(id);
 const integer=value=>Number(value).toLocaleString('ko-KR');
 const access=byId('access'), panel=byId('panel');
@@ -13,9 +14,11 @@ function line(tag,txt) {
   return node;
 }
 async function request(action,fields={}) {
-  const res=await fetch(endpoint,{method:'POST',cache:'no-store',credentials:'omit',
+  const res=await fetch(endpoint,{method:'POST',keepalive:action==='logout'||action==='cancel',cache:'no-store',credentials:'omit',
     headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),
     body:JSON.stringify({data:{action,...fields}})});
+  if(res.status===429)throw new Error('rate');
+  if(res.status===400||res.status===412)throw new Error('expired');
   if([401,403].includes(res.status)) throw new Error('denied');
   if(!res.ok) throw new Error('unavailable');
   const json=await res.json();
@@ -69,7 +72,7 @@ function close(message='',revoke=true) {
   access.hidden=false;
   for(const id of ['stats','used','credits','clock','activity','result','emulator-slot'])byId(id).replaceChildren();
   byId('usage').removeAttribute('value');
-  byId('login').reset();
+  link.reset();
   byId('notice').textContent=message;
   if(current&&revoke) request('logout',{token:current}).catch(()=>{});
 }
@@ -108,43 +111,44 @@ async function check() {
   }catch{if(active===token) close('관리자 연결을 확인할 수 없습니다. 다시 로그인해 주세요.');}
   finally{checking=false;}
 }
-byId('login').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const btn=e.currentTarget.querySelector('button');
-  if(btn.disabled||token)return;
-  const code=byId('code').value.toUpperCase().replace(/[\s-]/g,'');
-  byId('notice').textContent='';
-  if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code)||code==='TESTPLAYPARK'){
-    byId('notice').textContent='앱에서 발급받은 12자리 연결 코드를 입력하세요.';
-    return;
-  }
-  btn.disabled=true;
-  btn.textContent='확인 중…';
+function enter(session) {
   const attempt=++epoch;
+  token=session.token;
+  ends=Date.now()+session.ttl*1000;
+  access.hidden=true;
+  panel.hidden=false;
+  tick();
+  let last=Date.now();
+  timer=setInterval(()=>{tick();if(Date.now()-last>60000){last=Date.now();check();}},1000);
+  const granted=token;
   try {
-    const session=await request('login',{code});
-    if(attempt!==epoch)return;
-    if(!/^[\w-]{43}$/.test(session.token)||!(session.ttl>0&&session.ttl<=1800))throw new Error('invalid');
-    token=session.token;
-    ends=Date.now()+session.ttl*1000;
-    byId('login').reset();
-    access.hidden=true;
-    panel.hidden=false;
-    tick();
-    let last=Date.now();
-    timer=setInterval(()=>{tick();if(Date.now()-last>60000){last=Date.now();check();}},1000);
-    const granted=token;
-    if(token===granted) {
-      unplug=emulator(byId('emulator-slot'),challenge=>request('emulatorProof',{token:granted,challenge}));
-      if(location.hash==='#emulator')byId('connect-device').focus();
-    }
-    await refresh();
-  }catch(e){
-    if(attempt===epoch)close(e.message==='denied'?'코드가 잘못되었거나 만료됐습니다. 새 코드를 받아 주세요.':'연결 서비스를 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.');
-  }finally{btn.disabled=false;btn.textContent='로그인';}
+    unplug=emulator(byId('emulator-slot'),challenge=>request('emulatorProof',{token:granted,challenge}));
+    if(location.hash==='#emulator')byId('connect-device').focus();
+    refresh();
+  }catch{
+    if(attempt===epoch)close('앱 에뮬레이터를 열 수 없습니다. 다시 시도해 주세요.');
+  }
+}
+const start=byId('start-code'),cancel=byId('cancel-code');
+const link=pairing({
+  call:request,session:enter,ui(state,{code,left,message,pending}){
+    const waiting=state==='waiting';
+    start.disabled=state==='loading';
+    start.hidden=waiting;
+    cancel.hidden=!waiting;
+    byId('code').textContent=waiting?code.slice(0,4)+' '+code.slice(4):'–––– ––––';
+    byId('code').setAttribute('aria-label',waiting?'인증 코드 '+code.split('').join(' '):'인증 코드 발급 전');
+    const help=byId('help');
+    help.textContent=waiting?(pending?'연결 재시도 중':'앱 승인 대기 중')+' · 남은 시간 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'휴대폰에 입력할 8자리 코드입니다. 유효 시간은 3분입니다.';
+    const alert=byId('notice');
+    if(alert.textContent!==(message||''))alert.textContent=message||'';
+    start.textContent=state==='loading'?'발급 중…':message?'다시 받기':'인증 코드 받기';
+  }
 });
+start.onclick=()=>{if(!token&&!start.disabled&&!start.hidden)link.start();};
+cancel.onclick=()=>{link.reset('인증을 취소했습니다.');start.focus();};
 byId('logout').onclick=()=>close();
 byId('refresh').onclick=refresh;
 byId('period').onclick=e=>{if(e.target.dataset.days){period=Number(e.target.dataset.days);renderPeriod();}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
-window.addEventListener('pagehide',()=>close('',false));
+window.addEventListener('pagehide',()=>close('',true));
