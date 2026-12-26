@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {android,handler,touch} from './admin-emulator.mjs';
+import {android,handler,touch,isDedicatedName} from './admin-emulator.mjs';
 import {readFileSync} from 'node:fs';
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 
@@ -79,4 +79,9 @@ test('emulator entry uses shared homepage style, logo and menu',()=>{
   for(const item of ['/magazine/','/app.html','/pages/league.html','/pages/leagues.html','/pages/store.html','/pages/about.html','/pages/partnership.html']){
     assert.ok(html.includes('href="'+item+'"'));
   }
+});
+
+test('recognize exact dedicated emulator name with Windows adb CR CR LF',()=>{
+  for(const eol of ['\r\r\n','\r\n','\n']) assert.ok(isDedicatedName(Buffer.from('PlayPark_API_36'+eol+'OK'+eol)));
+  for(const other of ['PlayPark_API_36_2','device\r\nPlayPark_API_36','PlayPark_API_35','', ' PlayPark_API_36']) assert.equal(isDedicatedName(other),false);
 });

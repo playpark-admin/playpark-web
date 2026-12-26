@@ -101,15 +101,20 @@ export function handler(run,approve,clock=Date.now) {
     finally{busy=false;}
   };
 }
+// Windows adb may end the AVD line with CR CR LF. Compare only the first
+// complete name, without relaxing the dedicated-device allowlist.
+export function isDedicatedName(output) {
+  return String(output).split(/[\r\n]+/,1)[0]===name;
+}
 async function main(){
   const sdk=process.env.ANDROID_HOME||process.env.ANDROID_SDK_ROOT||join(process.env.LOCALAPPDATA,'Android','Sdk');
   const adb=join(sdk,'platform-tools',process.platform==='win32'?'adb.exe':'adb');
   const exec=async(...args)=>(await promisify(execFile)(adb,args,{encoding:'buffer',maxBuffer:16000000,timeout:6000,windowsHide:true})).stdout;
-  const devices=String(await exec('devices')).split(/\r?\n/).filter(s=>/^emulator-\d+\s+device$/.test(s));
+  const devices=String(await exec('devices')).split(/[\r\n]+/).filter(s=>/^emulator-\d+\s+device$/.test(s));
   requireOk(devices.length===1);
   const serial=devices[0].split(/\s/)[0];
   const run=(...args)=>exec('-s',serial,...args);
-  const isDedicated=async()=>String(await run('emu','avd','name')).split(/\r?\n/)[0]===name;
+  const isDedicated=async()=>isDedicatedName(await run('emu','avd','name'));
   requireOk(await isDedicated());
   const serve=android(run);
   const listener=handler(async event=>{
