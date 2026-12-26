@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {android,handler,touch} from './admin-emulator.mjs';
+import {readFileSync} from 'node:fs';
+const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+
+test('desktop and mobile admin menus both open the emulator login',()=>{
+  for (const file of ['app',...['about','guide','league','leagues','partnership','privacy','store','terms'].map(n=>'pages/'+n)]) {
+    const body=read(file+'.html');
+    for (const layout of ['desktop','mobile']) {
+      const menu=body.split('<ul id="'+layout+'-admin-submenu"')[1]?.split('</ul>')[0];
+      assert.ok(menu?.includes('무인매장 관리자'), file);
+      assert.equal(menu.split('href="/pages/app-admin.html#emulator"').length,2,file);
+    }
+  }
+  const page=read('pages/app-admin.html');
+  assert.match(page, /id="panel" hidden/);
+  assert.ok(page.indexOf('id="emulator-slot"')>page.indexOf('id="panel"'));
+  assert.doesNotMatch(page,/19466|TESTPLAYPARK|<iframe/);
+  assert.doesNotMatch(read('src/js/app-admin.mjs'),/localStorage|sessionStorage/);
+  assert.ok(JSON.parse(read('firebase.json')).hosting.ignore.includes('scripts/**'));
+});
+test('controls only allow bounded taps, swipes and back in PlayPark',async()=>{
+  assert.deepEqual(touch({type:'tap',x:.5,y:1},101,201),['tap','50','200']);
+  assert.throws(()=>touch({type:'swipe',x:0,y:1,toX:2,toY:0},500,900));
+  assert.throws(()=>touch({type:'command',x:1,y:1},500,900));
+  let inApp=false;
+  const sent=[];
+  const run=android(async(...args)=>{
+    if(args[1]==='dumpsys')return Buffer.from('mCurrentFocus=Window{abcdef u0 '+(inApp?'com.sevendays.playpark':'elsewhere')+'/.MainActivity}');
+    if(args[1]==='screencap'){
+      const b=Buffer.alloc(24);b.writeUInt32BE(0x89504e47);b.writeUInt32BE(101,16);b.writeUInt32BE(201,20);return b;
+    }
+    sent.push(args);
+  });
+  await assert.rejects(run({type:'frame'}));
+  inApp=true;
+  await run({type:'frame'});
+  await run({type:'tap',x:0.5,y:1});
+  assert.deepEqual(sent,[['shell','input','tap','50','200']]);
+  inApp=false;
+  await assert.rejects(run({type:'back'}));
+});
+test('local helper rejects unapproved origins, missing proof, expiry and cross-origin tickets',async()=>{
+  let now=0;
+  const listen=handler(async()=>({ok:true}),async proof=>proof==='verified',()=>now);
+  const request=async(data,origin='https://playpark.app')=>{
+    const req={url:'/playpark',method:'POST',headers:{'content-type':'application/json',host:'127.0.0.1:19468',origin},
+      async *[Symbol.asyncIterator](){yield JSON.stringify(data);}};
+    const res={code:200,setHeader(){},writeHead(c){this.code=c;return this;},end(s){this.value=s?JSON.parse(s):null;}};
+    await listen(req,res);
+    return res;
+  };
+  assert.equal((await request({type:'challenge'},'https://example.test')).code,403);
+  assert.equal((await request({type:'connect'})).code,403);
+  assert.equal((await request({type:'frame'})).code,403);
+  const {ticket}=(await request({type:'connect',proof:'verified'})).value;
+  assert.equal((await request({type:'frame',ticket})).code,200);
+  assert.equal((await request({type:'frame',ticket},'http://127.0.0.1:19467')).code,403);
+  now=45000;
+  assert.equal((await request({type:'frame',ticket})).code,403);
+});
+
+test('external materials require an authorized response and allow only known HTTPS sources',async()=>{
+  const {safeResourceUrl}=await import('../src/js/admin-resources.mjs');
+  for (const bad of ['javascript:alert(1)','https://playpark.app.evil.test/','http://playpark.app','https://u:p@playpark.app/','https://docs.google.com/forms/d/1/edit']) assert.equal(safeResourceUrl(bad),null);
+  assert.equal(safeResourceUrl('https://docs.google.com/spreadsheets/d/demo/edit#gid=1'),'https://docs.google.com/spreadsheets/d/demo/edit#gid=1');
+  const page=read('pages/app-admin.html');
+  assert.ok(page.indexOf('id="resources"')>page.indexOf('id="panel"'));
+  assert.ok(page.indexOf('id="resources"')>page.indexOf('id="emulator-slot"'));
+  for (const text of [page,read('src/js/app-admin.mjs'),read('src/js/admin-resources.mjs')]) assert.doesNotMatch(text,/spreadsheets\/d\/[\w-]{22}/);
+});
+test('emulator entry uses shared homepage style, logo and menu',()=>{
+  const html=read('pages/app-admin.html');
+  assert.match(html,/href="\/magazine\/style.css/);
+  assert.match(html,/<header class="mp-header">/);
+  assert.match(html,/href="\/"><img src="\/magazine\/logo.webp"/);
+  assert.match(html,/class="mp-emulator" aria-current="page"/);
+  for(const item of ['/magazine/','/app.html','/pages/league.html','/pages/leagues.html','/pages/store.html','/pages/about.html','/pages/partnership.html']){
+    assert.ok(html.includes('href="'+item+'"'));
+  }
+});

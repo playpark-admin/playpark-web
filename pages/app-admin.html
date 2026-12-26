@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>앱 에뮬레이터 | 플레이파크 관리자센터</title>
+  <link rel="icon" href="../assets/images/favicon.png">
+  <link rel="preload" href="/magazine/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/magazine/style.css?v=vol01-emulator">
+  <link rel="stylesheet" href="/assets/css/app-admin.css">
+  <script type="module" src="/src/js/app-admin.mjs"></script>
+</head>
+<body class="pp-edition">
+<header class="mp-header"><a aria-label="플레이파크 홈" href="/"><img src="/magazine/logo.webp" alt="PlayPark"></a>
+<nav aria-label="주 메뉴"><a href="/magazine/">매거진</a><a href="/app.html">플레이파크 앱</a><a href="/pages/league.html">대회관리시스템</a><a href="/pages/leagues.html">대회 소식</a><a href="/pages/store.html">무인매장</a><a href="/pages/about.html">회사소개</a><a href="/pages/partnership.html">제휴 문의</a></nav><a class="mp-emulator" aria-current="page" href="/pages/app-admin.html#emulator"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg>앱 에뮬레이터</a></header>
+  <main class="mp-inner" id="emulator">
+    <div class="mp-top">
+      <h1>관리자센터</h1>
+      <nav aria-label="관리자센터">
+        <a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener">무인매장 ↗</a>
+        <a href="#emulator" aria-current="page">앱 에뮬레이터</a>
+        <a href="https://league.playpark.app/" target="_blank" rel="noopener">대회 운영 ↗</a>
+        <a href="https://playpark-tasks.web.app/" target="_blank" rel="noopener">업무관리 ↗</a>
+      </nav>
+    </div>
+    <div id="access" class="mp-main">
+      <section class="guide mp-lead" aria-labelledby="entry-title">
+        <h2 id="entry-title">앱 에뮬레이터</h2>
+        <p>휴대폰에서 받은 코드로 로그인하면 이 PC의 Android 가상 기기에서 플레이파크를 사용할 수 있습니다.</p>
+        <form id="login">
+          <label for="code">관리자 연결 코드</label>
+          <input id="code" type="text" autocomplete="one-time-code" maxlength="16" autocapitalize="characters" spellcheck="false" placeholder="XXXX  XXXX  XXXX" required aria-describedby="help notice">
+          <p id="help">12자리 코드는 발급 후 3분 이내에 한 번만 사용할 수 있습니다.</p>
+          <p id="notice" role="alert"></p>
+          <button type="submit" class="mp-btn mp-solid">로그인</button>
+        </form>
+        <noscript>로그인하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+      </section>
+      <section class="how">
+        <img src="/assets/images/parkgolf-field.webp" alt="">
+        <h2>연결 코드 받는 방법</h2>
+        <ol>
+          <li>휴대폰의 플레이파크 앱에서 <b>내 정보 → 설정</b>을 엽니다.</li>
+          <li><b>관리자 기능 → 홈페이지 연결</b>을 선택합니다.</li>
+          <li><b>연결 코드 받기</b>를 누른 뒤 이 페이지에 입력합니다.</li>
+        </ol>
+      </section>
+    </div>
+    <section id="panel" hidden>
+      <div class="heading">
+        <h2>앱관리자</h2>
+        <span id="clock" role="timer"></span>
+        <button class="light" id="refresh">새로고침</button>
+        <button id="logout">로그아웃</button>
+      </div>
+      <div id="emulator-slot"></div>
+      <p id="result" role="status"></p>
+      <div id="stats"></div>
+      <div id="details">
+        <section><h2>이번 달 AI 크레딧</h2><b id="used"></b><progress id="usage"></progress><p id="credits"></p></section>
+        <section><h2>기능별 이용 횟수</h2>
+          <div id="period"><button data-days="1">오늘</button><button data-days="7" aria-pressed="true">7일</button><button data-days="30">30일</button></div>
+          <div id="activity"></div>
+        </section>
+      </div>
+      <section class="resources" id="resources" aria-label="외부 자료 바로가기" hidden></section>
+    </section>
+  </main>
+<footer class="mp-header"><a href="/">플레이파크 홈</a><nav><a href="/pages/privacy.html">개인정보처리방침</a><a href="/pages/partnership.html">제휴 문의</a></nav></footer>
+</body>
+</html>

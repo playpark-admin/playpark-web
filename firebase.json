@@ -1,7 +1,9 @@
 {
   "hosting": {
     "public": ".",
-    "predeploy": ["npm run build"],
+    "predeploy": [
+      "npm run build"
+    ],
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -22,24 +24,156 @@
       "src/css/**"
     ],
     "redirects": [
-      { "source": "/partnership/", "destination": "/pages/partnership.html", "type": 301 },
-      { "source": "/account-deletion", "destination": "/pages/partnership.html#account-deletion", "type": 301 },
-      { "source": "/partnership", "destination": "/pages/partnership.html", "type": 301 },
-      { "source": "/privacy", "destination": "/pages/privacy.html", "type": 301 },
-      { "source": "/terms", "destination": "/pages/terms.html", "type": 301 },
-      { "source": "/store", "destination": "/pages/store.html", "type": 301 },
-      { "source": "/poster", "destination": "/", "type": 301 },
-      { "source": "/video", "destination": "/pages/guide.html", "type": 301 }
+      {
+        "source": "/partnership/",
+        "destination": "/pages/partnership.html",
+        "type": 301
+      },
+      {
+        "source": "/account-deletion",
+        "destination": "/pages/partnership.html#account-deletion",
+        "type": 301
+      },
+      {
+        "source": "/partnership",
+        "destination": "/pages/partnership.html",
+        "type": 301
+      },
+      {
+        "source": "/privacy",
+        "destination": "/pages/privacy.html",
+        "type": 301
+      },
+      {
+        "source": "/terms",
+        "destination": "/pages/terms.html",
+        "type": 301
+      },
+      {
+        "source": "/store",
+        "destination": "/pages/store.html",
+        "type": 301
+      },
+      {
+        "source": "/poster",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/video",
+        "destination": "/pages/guide.html",
+        "type": 301
+      }
     ],
     "rewrites": [
-      { "source": "/magazine-api", "function": { "functionId": "playParkMagazine", "region": "asia-northeast3" } }
+      {
+        "source": "/magazine-api",
+        "function": {
+          "functionId": "playParkMagazine",
+          "region": "asia-northeast3"
+        }
+      }
     ],
     "headers": [
-      { "source": "/magazine/**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-      { "source": "/magazine/admin.html", "headers": [{ "key": "Referrer-Policy", "value": "no-referrer" }] },
+      {
+        "source": "/magazine/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/magazine/admin.html",
+        "headers": [
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
+          }
+        ]
+      },
       {
         "source": "**/*.@(png|jpg|jpeg|webp|avif|svg|woff2)",
-        "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      },
+      {
+        "source": "/pages/app-admin.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https://asia-northeast3-playpark-fd02d.cloudfunctions.net http://127.0.0.1:19468"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          }
+        ]
+      },
+      {
+        "source": "/src/js/app-admin.mjs",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          },
+          {
+            "key": "Content-Type",
+            "value": "text/javascript; charset=utf-8"
+          }
+        ]
+      },
+      {
+        "source": "/src/js/admin-resources.mjs",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          },
+          {
+            "key": "Content-Type",
+            "value": "text/javascript; charset=utf-8"
+          }
+        ]
+      },
+      {
+        "source": "/src/js/admin-android.mjs",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          },
+          {
+            "key": "Content-Type",
+            "value": "text/javascript; charset=utf-8"
+          }
+        ]
+      },
+      {
+        "source": "/assets/css/app-admin.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       }
     ]
   }

@@ -1,0 +1,150 @@
+import {emulator} from './admin-android.mjs';
+import {resourcePanel} from './admin-resources.mjs';
+let unplug;
+const labels={"home": "홈", "menu": "전체 서비스", "alarm": "알림", "notice": "공지사항", "news": "뉴스·영상", "poster": "포스터 링크", "banner": "광고 배너 링크", "parks": "골프장 찾기", "park": "골프장 상세", "reviews": "리뷰 작성", "booking": "예약·예약 지도", "screen": "스크린 매장·예약", "register": "골프장 등록·수정", "parkAnalysis": "골프장 분석", "games": "경기 목록", "general": "일반 경기", "prepare": "경기 준비·초대", "play": "스코어 기록", "score": "스코어카드", "paper": "종이카드 등록·검증", "result": "결과·순위", "history": "경기 기록", "report": "AI 분석 리포트", "diary": "파크일지", "writeDiary": "일지 작성 화면", "clubs": "동호회 찾기·가입", "clubHome": "동호회 홈", "clubNews": "소식·게시판", "clubRank": "순위·챌린지", "members": "회원·초대", "clubInfo": "동호회 정보·설정", "meetings": "모임 목록", "clubGame": "라운딩 모임", "monthly": "월례회", "social": "친목 모임", "groups": "참가자·조 편성", "community": "커뮤니티 홈", "reviewFeed": "골프장 리뷰", "magazine": "플레이파크 매거진", "showcase": "뽐내기 목록", "artwork": "뽐내기 작품 보기", "studio": "작품 만들기", "market": "장터", "talk": "파크수다·게시글", "tournaments": "대회 소식", "league": "리그매니저·대회 정보", "entry": "대회 접수", "guide": "입문 안내·용어 사전", "quiz": "퀴즈·파크골프 마스터", "mini": "미니 게임", "chat": "AI 챗봇", "profile": "내 정보", "friends": "친구", "settings": "설정·프로필 수정", "contact": "문의"};
+const endpoint='https://asia-northeast3-playpark-fd02d.cloudfunctions.net/appAdminWeb';
+const byId=id=>document.getElementById(id);
+const integer=value=>Number(value).toLocaleString('ko-KR');
+const access=byId('access'), panel=byId('panel');
+let token, ends, timer, checking=false, days=[], period=7, epoch=0;
+function line(tag,txt) {
+  const node=document.createElement(tag);
+  node.textContent=txt;
+  return node;
+}
+async function request(action,fields={}) {
+  const res=await fetch(endpoint,{method:'POST',cache:'no-store',credentials:'omit',
+    headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),
+    body:JSON.stringify({data:{action,...fields}})});
+  if([401,403].includes(res.status)) throw new Error('denied');
+  if(!res.ok) throw new Error('unavailable');
+  const json=await res.json();
+  if(!json.result || json.error) throw new Error('unavailable');
+  return json.result;
+}
+function renderPeriod() {
+  const start=period===1?0:1;
+  const windowDays=days.slice(start,start+period);
+  const sums=new Map();
+  for(const day of windowDays) for(const [k,count] of Object.entries(day.counts)){
+    if(Number.isSafeInteger(count)&&count>0) sums.set(k,(sums.get(k)||0)+count);
+  }
+  const body=byId('activity');
+  body.replaceChildren();
+  if(windowDays.length) body.append(line('p',windowDays.at(-1).date+' – '+windowDays[0].date+' · 한국 시간'));
+  if(!sums.size) body.append(line('p','해당 기간에 집계된 이용 기록이 없습니다.'));
+  for(const [key,count] of [...sums].sort((a,b)=>b[1]-a[1])){
+    const row=document.createElement('div');
+    row.append(line('span',Object.hasOwn(labels,key)?labels[key]:key),line('strong',integer(count)+'회'));
+    body.append(row);
+  }
+  for(const btn of byId('period').children) btn.setAttribute('aria-pressed',Number(btn.dataset.days)===period);
+}
+function overview({admins,waiting,reported,advert,poster,credits}) {
+  const stats=byId('stats');
+  stats.replaceChildren();
+  for(const [label,value] of [['관리자',integer(admins)+'명'],['골프장 심사 대기',integer(waiting)+'건'],['신고 작품',integer(reported)+'건'],['노출 중인 광고',integer(advert)+'개'],['첫 화면 포스터',poster?'게시 중':'중지']]){
+    const card=document.createElement('article');
+    card.append(line('p',label),line('strong',value));
+    stats.append(card);
+  }
+  const {limit,used,month}=credits;
+  byId('used').textContent=integer(used)+(limit==null?' 크레딧':' / '+integer(limit));
+  const bar=byId('usage');
+  bar.hidden=!(limit>0);
+  bar.max=limit||1;
+  bar.value=used;
+  byId('credits').textContent=month+' · '+(limit>0?(used*100/limit).toFixed(1)+'% 사용':limit===0?'한도 0':'월 한도 미설정');
+}
+function close(message='',revoke=true) {
+  const current=token;
+  epoch++;
+  unplug?.();unplug=null;
+  clearInterval(timer);
+  token=null;
+  days=[];
+  checking=false;
+  resourcePanel(byId('resources'),[]);
+  panel.hidden=true;
+  access.hidden=false;
+  for(const id of ['stats','used','credits','clock','activity','result','emulator-slot'])byId(id).replaceChildren();
+  byId('usage').removeAttribute('value');
+  byId('login').reset();
+  byId('notice').textContent=message;
+  if(current&&revoke) request('logout',{token:current}).catch(()=>{});
+}
+async function refresh() {
+  const active=token;
+  if(!active) return;
+  byId('refresh').disabled=true;
+  byId('result').textContent='운영 정보를 불러오는 중입니다.';
+  try {
+    const [totals,usage]=await Promise.all(['overview','featureUsage'].map(action=>request(action,{token:active})));
+    if(active!==token) return;
+    days=usage.days;
+    overview(totals);
+    resourcePanel(byId('resources'),totals.resources);
+    renderPeriod();
+    byId('result').textContent='최근 조회 '+new Date().toLocaleTimeString('ko-KR')+' · 앱에서 관리 설정을 변경할 수 있습니다.';
+  } catch(e) {
+    if(token===active) close(e.message==='denied'?'세션이 만료되었거나 관리자 권한이 없습니다.':'운영 정보를 불러오지 못했습니다. 연결을 확인해 주세요.');
+  } finally {byId('refresh').disabled=false;}
+}
+function tick(){
+  const left=Math.ceil((ends-Date.now())/1000);
+  if(left<=0) return close('연결 시간이 만료됐습니다. 다시 로그인해 주세요.');
+  byId('clock').textContent='남은 시간 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+}
+async function check() {
+  if(!token||checking) return;
+  checking=true;
+  const active=token;
+  try{
+    const result=await request('check',{token:active});
+    if(active===token) {
+      ends=Math.min(ends,Date.now()+result.ttl*1000);
+      tick();
+    }
+  }catch{if(active===token) close('관리자 연결을 확인할 수 없습니다. 다시 로그인해 주세요.');}
+  finally{checking=false;}
+}
+byId('login').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=e.currentTarget.querySelector('button');
+  if(btn.disabled||token)return;
+  const code=byId('code').value.toUpperCase().replace(/[\s-]/g,'');
+  byId('notice').textContent='';
+  if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code)||code==='TESTPLAYPARK'){
+    byId('notice').textContent='앱에서 발급받은 12자리 연결 코드를 입력하세요.';
+    return;
+  }
+  btn.disabled=true;
+  btn.textContent='확인 중…';
+  const attempt=++epoch;
+  try {
+    const session=await request('login',{code});
+    if(attempt!==epoch)return;
+    if(!/^[\w-]{43}$/.test(session.token)||!(session.ttl>0&&session.ttl<=1800))throw new Error('invalid');
+    token=session.token;
+    ends=Date.now()+session.ttl*1000;
+    byId('login').reset();
+    access.hidden=true;
+    panel.hidden=false;
+    tick();
+    let last=Date.now();
+    timer=setInterval(()=>{tick();if(Date.now()-last>60000){last=Date.now();check();}},1000);
+    const granted=token;
+    if(token===granted) {
+      unplug=emulator(byId('emulator-slot'),challenge=>request('emulatorProof',{token:granted,challenge}));
+      if(location.hash==='#emulator')byId('connect-device').focus();
+    }
+    await refresh();
+  }catch(e){
+    if(attempt===epoch)close(e.message==='denied'?'코드가 잘못되었거나 만료됐습니다. 새 코드를 받아 주세요.':'연결 서비스를 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+  }finally{btn.disabled=false;btn.textContent='로그인';}
+});
+byId('logout').onclick=()=>close();
+byId('refresh').onclick=refresh;
+byId('period').onclick=e=>{if(e.target.dataset.days){period=Number(e.target.dataset.days);renderPeriod();}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+window.addEventListener('pagehide',()=>close('',false));
