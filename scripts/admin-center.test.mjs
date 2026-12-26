@@ -89,3 +89,30 @@ test('integrated center isolates magazine session exchange',()=>{
   for(const contract of ['event.origin!==location.origin','event.source!==magazine','magazineTicket','pp-center-logout'])assert.ok(src.includes(contract));
   assert.doesNotMatch(src,/sessionStorage|localStorage|postMessage\(.*["']\*["']|ticket=/);
 });
+
+test('emulator bezel follows bitmap dimensions without fixed device padding',()=>{
+  const css=read('assets/css/app-admin.css');
+  assert.match(css,/\.workbench \.phone canvas\{[^}]*width:auto;height:auto;[^}]*max-width:100%[^}]*box-shadow:[^}]*object-fit:contain/);
+  assert.doesNotMatch(css,/\.workbench \.phone\{[^}]*(?:width:393px|height:790px|min-height:530px)/);
+});
+
+test('all shared headers include the stylesheet, mobile shortcut and desktop admin menu',async()=>{
+ const {pages,header,render}=await import('./sync-navigation.mjs');
+ const style=read('assets/css/site-navigation.css');assert.match(style,/center-compact/);
+ for(const file of pages){
+   const page=read(file);assert.equal(header(page),render(file),file);
+   assert.match(page,/href="\/assets\/css\/site-navigation\.css\?v=nav26"/);
+   assert.match(header(page),/href="\/pages\/app-admin\.html" class="center-compact"/);
+   assert.doesNotMatch(header(page),/xl:flex|iconify-icon/);
+ }
+});
+
+test('service switcher and secondary app views stay separate',()=>{
+ const html=read('pages/app-admin.html').split('id="panel"')[1];
+ const services=html.split('class="center-menu"')[1].split('</nav>')[0];
+ const secondary=html.split('class="app-sections"')[1].split('</nav>')[0];
+ assert.equal((services.match(/<(a|button) /g)||[]).length,5);
+ assert.equal((secondary.match(/data-view=/g)||[]).length,3);
+ assert.doesNotMatch(services,/data-view=|별도 서비스/);
+ assert.match(secondary,/운영 현황[\s\S]*앱 에뮬레이터[\s\S]*외부 자료/);
+});

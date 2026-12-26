@@ -1,6 +1,6 @@
 import {pairing} from './admin-pairing.mjs?v=6g';
 import {emulator} from './admin-android.mjs';
-import {resourcePanel} from './admin-resources.mjs';
+import {resourcePanel} from './admin-resources.mjs?v=books1';
 let unplug;
 const labels={"home": "홈", "menu": "전체 서비스", "alarm": "알림", "notice": "공지사항", "news": "뉴스·영상", "poster": "포스터 링크", "banner": "광고 배너 링크", "parks": "골프장 찾기", "park": "골프장 상세", "reviews": "리뷰 작성", "booking": "예약·예약 지도", "screen": "스크린 매장·예약", "register": "골프장 등록·수정", "parkAnalysis": "골프장 분석", "games": "경기 목록", "general": "일반 경기", "prepare": "경기 준비·초대", "play": "스코어 기록", "score": "스코어카드", "paper": "종이카드 등록·검증", "result": "결과·순위", "history": "경기 기록", "report": "AI 분석 리포트", "diary": "파크일지", "writeDiary": "일지 작성 화면", "clubs": "동호회 찾기·가입", "clubHome": "동호회 홈", "clubNews": "소식·게시판", "clubRank": "순위·챌린지", "members": "회원·초대", "clubInfo": "동호회 정보·설정", "meetings": "모임 목록", "clubGame": "라운딩 모임", "monthly": "월례회", "social": "친목 모임", "groups": "참가자·조 편성", "community": "커뮤니티 홈", "reviewFeed": "골프장 리뷰", "magazine": "플레이파크 매거진", "showcase": "뽐내기 목록", "artwork": "뽐내기 작품 보기", "studio": "작품 만들기", "market": "장터", "talk": "파크수다·게시글", "tournaments": "대회 소식", "league": "리그매니저·대회 정보", "entry": "대회 접수", "guide": "입문 안내·용어 사전", "quiz": "퀴즈·파크골프 마스터", "mini": "미니 게임", "chat": "AI 챗봇", "profile": "내 정보", "friends": "친구", "settings": "설정·프로필 수정", "contact": "문의"};
 const endpoint='https://asia-northeast3-playpark-fd02d.cloudfunctions.net/appAdminLogin';
@@ -93,6 +93,7 @@ for(const btn of panel.querySelectorAll('[data-view]')){
   };
 }
 window.addEventListener('hashchange',()=>{if(token)showCenter();});
+byId('app-operation').onclick=()=>panel.querySelector('[data-view=overview]').click();
 byId('open-magazine').onclick=()=>{
   if(!token||ends<=Date.now())return tick();
   if(magazine&&!magazine.closed){

@@ -25,3 +25,16 @@
 
 /* Company website link in shared footer. */
 .site-company-link{text-decoration:underline;text-underline-offset:3px;text-decoration-color:currentColor}.site-company-link:hover{color:#fff}.site-company-link:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
+
+/* The top bar works without third-party font and icon requests. */
+@font-face{font-family:PlayParkMenu;src:url(/assets/fonts/PretendardVariable.woff2) format("woff2");font-weight:45 920;font-display:swap}
+#nav,#mobileMenu{font-family:PlayParkMenu,Pretendard,sans-serif}
+#nav svg,#mobileMenu svg{flex-shrink:0}.site-submenu-toggle svg{transition:transform .18s}.site-submenu-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#nav .center-compact{display:none}
+#nav .site-nav-group[data-site-submenu="admin"] .site-nav-parent,.center-compact{background:#fbf1d2;border-radius:999px;color:#715702}
+#nav .site-nav-group[data-site-submenu="admin"] .link-external{color:inherit;font-weight:700;padding-left:14px}
+#nav .site-nav-group[data-site-submenu="admin"] .site-submenu-toggle{color:inherit;width:27px;margin-right:3px}
+@media(min-width:1280px) and (max-width:1359px){#nav,#nav>div{gap:.38rem}#nav{padding-inline:15px}#nav .nav-link,#nav .nav-link-active{padding-inline:.38rem}#nav .btn-nav{padding-inline:14px}}
+@media(max-width:1279px){#nav{gap:8px}#nav .center-compact{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;font-size:14px;font-weight:700;white-space:nowrap}#navToggle{flex-shrink:0}}
+@media(max-width:359px){#nav{padding-inline:12px 8px;gap:4px}#nav .center-compact{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.site-submenu-toggle svg{transition:none}}
