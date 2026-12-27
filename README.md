@@ -247,3 +247,7 @@ npm run build
 - 운영사: (주)7데이즈 (대표 이인규 · 사업자등록번호 439-81-01598)
 - 주소: 서울시 동대문구 장한로 110 힐스테이트 장안센트럴 238호
 - 이메일: info@playpark.app · 전화: 02-6949-2277
+
+## 관리자센터
+
+[6자리 관리자 인증과 전용 에뮬레이터 안내](docs/app-emulator.md)를 참고하세요. Windows용 ZIP은 저장소에 포함되지 않습니다. 배포 전에 PowerShell에서 `./scripts/package-emulator.ps1`을 실행하여 생성하고 파일을 검증하세요.

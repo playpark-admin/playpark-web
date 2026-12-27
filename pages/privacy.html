@@ -18,6 +18,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="../dist/output.css" />
   <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=nav26" />
+  <script defer src="/src/js/site-navigation.js?v=nav26"></script>
 </head>
 <body class="antialiased selection:bg-brand/20">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">본문 바로가기</a>
@@ -26,30 +28,32 @@
   <header class="fixed inset-x-0 top-0 z-40 px-3">
     <nav id="nav" aria-label="주 네비게이션"
          class="mx-auto mt-3 flex max-w-container items-center justify-between gap-4 rounded-full border border-black/5 bg-white/70 px-4 py-2.5 pl-5 shadow-nav backdrop-blur-xl transition-all duration-500 ease-spring sm:px-5">
-      <a href="../index.html" class="inline-flex items-center" aria-label="PlayPark 홈"><img src="../assets/images/logo.webp" alt="PlayPark" width="586" height="175" class="h-7 w-auto sm:h-8" /></a>
+      <a href="/" class="inline-flex items-center" aria-label="PlayPark 홈"><img src="/assets/images/logo.webp" alt="PlayPark" width="586" height="175" class="h-7 w-auto sm:h-8" /></a>
 
       <div class="hidden items-center gap-1 lg:flex">
         <ul class="flex items-center gap-1" role="list">
-          <li><a href="guide.html" class="nav-link">플레이파크 앱</a></li>
-          <li><a href="https://parkplayer.playpark.app/" class="nav-link">파크 플레이어 게임</a></li>
-          <li><a href="store.html" class="nav-link">무인매장</a></li>
-          <li><a href="about.html" class="nav-link">회사소개</a></li>
-          <li><a href="partnership.html" class="nav-link">제휴문의</a></li>
+          <li class="site-nav-group" data-site-submenu="app" data-menu-layout="desktop"><div class="site-nav-parent"><a href="/app.html" class="nav-link">플레이파크 앱</a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="desktop-app-submenu" aria-label="플레이파크 앱 하위메뉴 열기" data-menu-name="플레이파크 앱"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg></button></div><ul id="desktop-app-submenu" class="site-submenu" aria-label="플레이파크 앱 하위메뉴" hidden><li><a href="/pages/guide.html#playpark-intro">앱 소개</a></li><li><a href="/pages/guide.html#features">주요 기능</a></li><li><a href="/pages/guide.html#game-types">게임 유형</a></li><li><a href="/pages/guide.html#app-manual">사용 설명 영상</a></li><li><a href="/pages/guide.html#faq">자주 묻는 질문</a></li><li><a href="/pages/guide.html#download">앱 다운로드</a></li></ul></li>
+          <li class="site-nav-group" data-site-submenu="league" data-menu-layout="desktop"><div class="site-nav-parent"><a href="/pages/league.html" class="nav-link">대회관리시스템</a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="desktop-league-submenu" aria-label="대회관리시스템 하위메뉴 열기" data-menu-name="대회관리시스템"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg></button></div><ul id="desktop-league-submenu" class="site-submenu" aria-label="대회관리시스템 하위메뉴" hidden><li><a href="/pages/league.html#main">리그매니저 소개</a></li><li><a href="/pages/league.html#process">전체 운영 과정</a></li><li><a href="/pages/league.html#benefits">도입 효과</a></li><li><a href="/pages/league.html#functions">전체 기능</a></li><li><a href="/pages/league.html#features">상세 기능 안내</a></li><li><a href="/pages/league.html#questions">도입 안내·FAQ</a></li><li><a href="/pages/leagues.html">대회 리스트 보기</a></li></ul></li>
+
+          <li class="site-nav-group" data-site-submenu="store" data-menu-layout="desktop"><div class="site-nav-parent"><a href="/pages/store.html" class="nav-link">무인매장</a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="desktop-store-submenu" aria-label="무인매장 하위메뉴 열기" data-menu-name="무인매장"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg></button></div><ul id="desktop-store-submenu" class="site-submenu" aria-label="무인매장 하위메뉴" hidden><li><a href="/pages/store.html#main">무인매장 소개</a></li><li><a href="/pages/store.html#automation">자동 운영 과정</a></li><li><a href="/pages/store.html#business">도입 효과</a></li><li><a href="/pages/store.html#operating-modes">운영 방식</a></li><li><a href="/pages/store.html#services">제공 서비스</a></li><li><a href="/pages/store.html#locations">운영 매장·예약</a></li><li><a href="/pages/store.html#faq">자주 묻는 질문</a></li><li><a href="/pages/store.html#startup">창업·도입 문의</a></li></ul></li>
+          <li class="site-nav-group" data-site-submenu="about" data-menu-layout="desktop"><div class="site-nav-parent"><a href="/pages/about.html" class="nav-link">회사소개</a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="desktop-about-submenu" aria-label="회사소개 하위메뉴 열기" data-menu-name="회사소개"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg></button></div><ul id="desktop-about-submenu" class="site-submenu" aria-label="회사소개 하위메뉴" hidden><li><a href="/pages/about.html#main">회사 소개</a></li><li><a href="/pages/about.html#vision">비전과 미션</a></li><li><a href="/pages/about.html#business">대표 사업</a></li><li><a href="/pages/about.html#technology">기술력</a></li><li><a href="/pages/about.html#principles">일하는 원칙</a></li></ul></li>
+          <li><a href="/pages/partnership.html" class="nav-link">제휴문의</a></li>
         </ul>
         <span class="mx-1 hidden h-4 w-px bg-black/10 xl:block" aria-hidden="true"></span>
-        <ul class="hidden items-center gap-1 xl:flex" role="list">
-          <li><a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="link-external">관리자센터<iconify-icon icon="solar:arrow-right-up-linear" class="text-xs"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a></li>
-          <li><a href="https://league.playpark.app" target="_blank" rel="noopener" class="link-external">대회관리시스템<iconify-icon icon="solar:arrow-right-up-linear" class="text-xs"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a></li>
+        <ul class="flex items-center gap-1" role="list">
+          <li><a href="https://parkplayer.playpark.app/" target="_blank" rel="noopener" class="link-external">파크 플레이어 게임<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M18 15V6H9"/></svg><span class="sr-only">(새 창에서 열림)</span></a></li><li class="site-nav-group" data-site-submenu="admin" data-menu-layout="desktop"><div class="site-nav-parent"><a href="/pages/app-admin.html" class="link-external">관리자센터</a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="desktop-admin-submenu" aria-label="관리자센터 하위메뉴 열기" data-menu-name="관리자센터"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg></button></div><ul id="desktop-admin-submenu" class="site-submenu" aria-label="관리자센터 하위메뉴" hidden><li><a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener">무인매장 관리자<span class="site-submenu-external" aria-hidden="true">↗</span><span class="sr-only">(새 창에서 열림)</span></a></li><li><a href="https://league.playpark.app/" target="_blank" rel="noopener">대회 운영 관리자<span class="site-submenu-external" aria-hidden="true">↗</span><span class="sr-only">(새 창에서 열림)</span></a></li><li><a href="https://playpark-tasks.web.app/" target="_blank" rel="noopener">PlayPark 업무관리<span class="site-submenu-external" aria-hidden="true">↗</span><span class="sr-only">(새 창에서 열림)</span></a></li></ul></li>
+
         </ul>
       </div>
 
       <div class="hidden items-center gap-2 lg:flex">
-        <a href="guide.html#download" class="btn-nav">앱 다운로드<iconify-icon icon="solar:download-minimalistic-bold" class="text-base"></iconify-icon></a>
+        <a href="/pages/guide.html#download" class="btn-nav">앱 다운로드<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="text-base"><g fill="currentColor"><path d="M12.5535 16.5061C12.4114 16.6615 12.2106 16.75 12 16.75C11.7894 16.75 11.5886 16.6615 11.4465 16.5061L7.44648 12.1311C7.16698 11.8254 7.18822 11.351 7.49392 11.0715C7.79963 10.792 8.27402 10.8132 8.55352 11.1189L11.25 14.0682V3C11.25 2.58579 11.5858 2.25 12 2.25C12.4142 2.25 12.75 2.58579 12.75 3V14.0682L15.4465 11.1189C15.726 10.8132 16.2004 10.792 16.5061 11.0715C16.8118 11.351 16.833 11.8254 16.5535 12.1311L12.5535 16.5061Z"/><path d="M3.75 15C3.75 14.5858 3.41422 14.25 3 14.25C2.58579 14.25 2.25 14.5858 2.25 15V15.0549C2.24998 16.4225 2.24996 17.5248 2.36652 18.3918C2.48754 19.2919 2.74643 20.0497 3.34835 20.6516C3.95027 21.2536 4.70814 21.5125 5.60825 21.6335C6.47522 21.75 7.57754 21.75 8.94513 21.75H15.0549C16.4225 21.75 17.5248 21.75 18.3918 21.6335C19.2919 21.5125 20.0497 21.2536 20.6517 20.6516C21.2536 20.0497 21.5125 19.2919 21.6335 18.3918C21.75 17.5248 21.75 16.4225 21.75 15.0549V15C21.75 14.5858 21.4142 14.25 21 14.25C20.5858 14.25 20.25 14.5858 20.25 15C20.25 16.4354 20.2484 17.4365 20.1469 18.1919C20.0482 18.9257 19.8678 19.3142 19.591 19.591C19.3142 19.8678 18.9257 20.0482 18.1919 20.1469C17.4365 20.2484 16.4354 20.25 15 20.25H9C7.56459 20.25 6.56347 20.2484 5.80812 20.1469C5.07435 20.0482 4.68577 19.8678 4.40901 19.591C4.13225 19.3142 3.9518 18.9257 3.85315 18.1919C3.75159 17.4365 3.75 16.4354 3.75 15Z"/></g></svg></a><a href="https://ppscreen.playpark.app/reserve" target="_blank" rel="noopener" class="btn-nav site-reserve-button">무인매장 예약<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="text-base"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M18 15V6H9"/></svg><span class="sr-only">(새 창에서 열림)</span></a>
       </div>
 
+      <a href="/pages/app-admin.html" class="center-compact">관리자센터</a>
       <button id="navToggle" class="grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-black/5 lg:hidden"
               aria-expanded="false" aria-controls="mobileMenu" aria-label="메뉴 열기">
-        <iconify-icon icon="solar:hamburger-menu-linear" class="text-2xl"></iconify-icon>
+        <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="text-2xl"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M20 7L4 7"/><path d="M20 12L4 12"/><path d="M20 17L4 17"/></g></svg>
       </button>
     </nav>
   </header>
@@ -57,37 +61,30 @@
   <!-- 모바일 메뉴 오버레이 -->
   <div id="mobileMenu" class="fixed inset-0 z-50 hidden flex-col bg-white/95 backdrop-blur-2xl">
     <div class="flex shrink-0 items-center justify-between px-6 py-5">
-      <img src="../assets/images/logo.webp" alt="PlayPark" width="586" height="175" class="h-8 w-auto" />
+      <img src="/assets/images/logo.webp" alt="PlayPark" width="586" height="175" class="h-8 w-auto" />
       <button id="navClose" class="grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-black/5" aria-label="메뉴 닫기">
-        <iconify-icon icon="solar:close-circle-linear" class="text-3xl"></iconify-icon>
+        <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" class="text-3xl"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M14.5 9.50002L9.5 14.5M9.49998 9.5L14.5 14.5"/></g></svg>
       </button>
     </div>
     <nav class="flex flex-col gap-2 overflow-y-auto px-6 pb-10 pt-4" aria-label="모바일 네비게이션">
-      <a href="guide.html" class="mobile-nav-link">플레이파크 앱</a>
-      <a href="https://parkplayer.playpark.app/" class="mobile-nav-link">파크 플레이어 게임</a>
-      <a href="store.html" class="mobile-nav-link">무인매장</a>
-      <a href="about.html" class="mobile-nav-link">회사소개</a>
-      <a href="partnership.html" class="mobile-nav-link">제휴문의</a>
+      <div class="site-mobile-group" data-site-submenu="app" data-menu-layout="mobile"><div class="site-mobile-parent"><a href="/app.html" class="mobile-nav-link">플레이파크 앱</a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="mobile-app-submenu" aria-label="플레이파크 앱 하위메뉴 열기" data-menu-name="플레이파크 앱"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg></button></div><ul id="mobile-app-submenu" class="site-submenu" aria-label="플레이파크 앱 하위메뉴" hidden><li><a href="/pages/guide.html#playpark-intro">앱 소개</a></li><li><a href="/pages/guide.html#features">주요 기능</a></li><li><a href="/pages/guide.html#game-types">게임 유형</a></li><li><a href="/pages/guide.html#app-manual">사용 설명 영상</a></li><li><a href="/pages/guide.html#faq">자주 묻는 질문</a></li><li><a href="/pages/guide.html#download">앱 다운로드</a></li></ul></div>
+      <div class="site-mobile-group" data-site-submenu="league" data-menu-layout="mobile"><div class="site-mobile-parent"><a href="/pages/league.html" class="mobile-nav-link">대회관리시스템</a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="mobile-league-submenu" aria-label="대회관리시스템 하위메뉴 열기" data-menu-name="대회관리시스템"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg></button></div><ul id="mobile-league-submenu" class="site-submenu" aria-label="대회관리시스템 하위메뉴" hidden><li><a href="/pages/league.html#main">리그매니저 소개</a></li><li><a href="/pages/league.html#process">전체 운영 과정</a></li><li><a href="/pages/league.html#benefits">도입 효과</a></li><li><a href="/pages/league.html#functions">전체 기능</a></li><li><a href="/pages/league.html#features">상세 기능 안내</a></li><li><a href="/pages/league.html#questions">도입 안내·FAQ</a></li><li><a href="/pages/leagues.html">대회 리스트 보기</a></li></ul></div>
+
+      <div class="site-mobile-group" data-site-submenu="store" data-menu-layout="mobile"><div class="site-mobile-parent"><a href="/pages/store.html" class="mobile-nav-link">무인매장</a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="mobile-store-submenu" aria-label="무인매장 하위메뉴 열기" data-menu-name="무인매장"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg></button></div><ul id="mobile-store-submenu" class="site-submenu" aria-label="무인매장 하위메뉴" hidden><li><a href="/pages/store.html#main">무인매장 소개</a></li><li><a href="/pages/store.html#automation">자동 운영 과정</a></li><li><a href="/pages/store.html#business">도입 효과</a></li><li><a href="/pages/store.html#operating-modes">운영 방식</a></li><li><a href="/pages/store.html#services">제공 서비스</a></li><li><a href="/pages/store.html#locations">운영 매장·예약</a></li><li><a href="/pages/store.html#faq">자주 묻는 질문</a></li><li><a href="/pages/store.html#startup">창업·도입 문의</a></li></ul></div>
+      <div class="site-mobile-group" data-site-submenu="about" data-menu-layout="mobile"><div class="site-mobile-parent"><a href="/pages/about.html" class="mobile-nav-link">회사소개</a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="mobile-about-submenu" aria-label="회사소개 하위메뉴 열기" data-menu-name="회사소개"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg></button></div><ul id="mobile-about-submenu" class="site-submenu" aria-label="회사소개 하위메뉴" hidden><li><a href="/pages/about.html#main">회사 소개</a></li><li><a href="/pages/about.html#vision">비전과 미션</a></li><li><a href="/pages/about.html#business">대표 사업</a></li><li><a href="/pages/about.html#technology">기술력</a></li><li><a href="/pages/about.html#principles">일하는 원칙</a></li></ul></div>
+      <a href="/pages/partnership.html" class="mobile-nav-link">제휴문의</a>
 
       <div class="mt-2 flex flex-col gap-1 border-t border-black/10 pt-4">
-        <a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="mobile-link-external">
-          관리자센터
-          <iconify-icon icon="solar:arrow-right-up-linear" class="text-xl"></iconify-icon>
-          <span class="sr-only">(새 창에서 열림)</span>
-        </a>
-        <a href="https://league.playpark.app" target="_blank" rel="noopener" class="mobile-link-external">
-          대회관리시스템
-          <iconify-icon icon="solar:arrow-right-up-linear" class="text-xl"></iconify-icon>
-          <span class="sr-only">(새 창에서 열림)</span>
-        </a>
+        <a href="https://parkplayer.playpark.app/" target="_blank" rel="noopener" class="mobile-link-external">파크 플레이어 게임<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M18 15V6H9"/></svg><span class="sr-only">(새 창에서 열림)</span></a><div class="site-mobile-group" data-site-submenu="admin" data-menu-layout="mobile"><div class="site-mobile-parent"><a href="/pages/app-admin.html" class="mobile-link-external">관리자센터</a><button type="button" class="site-submenu-toggle" aria-expanded="false" aria-controls="mobile-admin-submenu" aria-label="관리자센터 하위메뉴 열기" data-menu-name="관리자센터"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 9L12 15L5 9"/></svg></button></div><ul id="mobile-admin-submenu" class="site-submenu" aria-label="관리자센터 하위메뉴" hidden><li><a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener">무인매장 관리자<span class="site-submenu-external" aria-hidden="true">↗</span><span class="sr-only">(새 창에서 열림)</span></a></li><li><a href="https://league.playpark.app/" target="_blank" rel="noopener">대회 운영 관리자<span class="site-submenu-external" aria-hidden="true">↗</span><span class="sr-only">(새 창에서 열림)</span></a></li><li><a href="https://playpark-tasks.web.app/" target="_blank" rel="noopener">PlayPark 업무관리<span class="site-submenu-external" aria-hidden="true">↗</span><span class="sr-only">(새 창에서 열림)</span></a></li></ul></div>
+
       </div>
 
-      <a href="https://ppscreen.playpark.app/reserve" target="_blank" rel="noopener" class="mobile-btn mt-4">
-        무인 매장 예약 <iconify-icon icon="solar:arrow-right-up-linear"></iconify-icon>
-        <span class="sr-only">(새 창에서 열림)</span>
+      <a href="/pages/guide.html#download" class="mobile-btn mt-4">
+        앱 다운로드 <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M12.5535 16.5061C12.4114 16.6615 12.2106 16.75 12 16.75C11.7894 16.75 11.5886 16.6615 11.4465 16.5061L7.44648 12.1311C7.16698 11.8254 7.18822 11.351 7.49392 11.0715C7.79963 10.792 8.27402 10.8132 8.55352 11.1189L11.25 14.0682V3C11.25 2.58579 11.5858 2.25 12 2.25C12.4142 2.25 12.75 2.58579 12.75 3V14.0682L15.4465 11.1189C15.726 10.8132 16.2004 10.792 16.5061 11.0715C16.8118 11.351 16.833 11.8254 16.5535 12.1311L12.5535 16.5061Z"/><path d="M3.75 15C3.75 14.5858 3.41422 14.25 3 14.25C2.58579 14.25 2.25 14.5858 2.25 15V15.0549C2.24998 16.4225 2.24996 17.5248 2.36652 18.3918C2.48754 19.2919 2.74643 20.0497 3.34835 20.6516C3.95027 21.2536 4.70814 21.5125 5.60825 21.6335C6.47522 21.75 7.57754 21.75 8.94513 21.75H15.0549C16.4225 21.75 17.5248 21.75 18.3918 21.6335C19.2919 21.5125 20.0497 21.2536 20.6517 20.6516C21.2536 20.0497 21.5125 19.2919 21.6335 18.3918C21.75 17.5248 21.75 16.4225 21.75 15.0549V15C21.75 14.5858 21.4142 14.25 21 14.25C20.5858 14.25 20.25 14.5858 20.25 15C20.25 16.4354 20.2484 17.4365 20.1469 18.1919C20.0482 18.9257 19.8678 19.3142 19.591 19.591C19.3142 19.8678 18.9257 20.0482 18.1919 20.1469C17.4365 20.2484 16.4354 20.25 15 20.25H9C7.56459 20.25 6.56347 20.2484 5.80812 20.1469C5.07435 20.0482 4.68577 19.8678 4.40901 19.591C4.13225 19.3142 3.9518 18.9257 3.85315 18.1919C3.75159 17.4365 3.75 16.4354 3.75 15Z"/></g></svg>
       </a>
-      <a href="guide.html#download" class="mobile-btn">
-        앱 다운로드 <iconify-icon icon="solar:download-minimalistic-bold"></iconify-icon>
+<a href="https://ppscreen.playpark.app/reserve" target="_blank" rel="noopener" class="mobile-btn">
+        무인매장 예약 <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M18 15V6H9"/></svg>
+        <span class="sr-only">(새 창에서 열림)</span>
       </a>
     </nav>
   </div>
@@ -143,8 +140,9 @@
 
   <footer class="bg-night text-white/70" role="contentinfo">
     <div class="mx-auto max-w-container px-6 py-16">
-      <div class="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-[1fr_2fr]">
-        <div><img src="../assets/images/logo-white.webp" alt="PlayPark" width="586" height="174" class="h-8 w-auto" /><p class="mt-2 text-sm text-white/50">파크골프를 200% 즐기는 방법</p></div>
+      <div class="grid gap-10 md:grid-cols-[1fr_2fr]">
+        <div><img src="../assets/images/logo-white.webp" alt="PlayPark" width="586" height="174" class="h-8 w-auto" /><p class="mt-2 text-sm text-white/50">파크골프를 200% 즐기는 방법</p>
+          <p class="mt-2 text-sm text-white/50">© <span data-year></span> (주)7데이즈. All rights reserved.</p></div>
         <dl class="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
           <div class="flex gap-3"><dt class="w-24 shrink-0 text-white/40">상호</dt><dd>(주)7데이즈</dd></div>
           <div class="flex gap-3"><dt class="w-24 shrink-0 text-white/40">대표자</dt><dd>이인규</dd></div>
@@ -153,10 +151,6 @@
           <div class="flex gap-3"><dt class="w-24 shrink-0 text-white/40">연락처</dt><dd><a href="tel:0269492277" class="hover:text-white">02-6949-2277</a></dd></div>
           <div class="flex gap-3"><dt class="w-24 shrink-0 text-white/40">이메일</dt><dd><a href="mailto:info@playpark.app" class="hover:text-white">info@playpark.app</a></dd></div>
         </dl>
-      </div>
-      <div class="flex flex-col items-center justify-between gap-4 pt-8 text-sm text-white/50 sm:flex-row">
-        <p>© <span data-year></span> (주)7데이즈. All rights reserved.</p>
-        <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:justify-end" aria-label="푸터 링크"><a href="guide.html" class="hover:text-white">플레이파크 앱</a><a href="store.html" class="hover:text-white">무인매장</a><a href="partnership.html" class="hover:text-white">제휴문의</a><a href="privacy.html" class="hover:text-white">개인정보처리방침</a><a href="terms.html" class="hover:text-white">이용약관</a><a href="https://ppscreen.playpark.app/" target="_blank" rel="noopener" class="footer-link-external">관리자센터<iconify-icon icon="solar:arrow-right-up-linear" class="text-sm"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a><a href="https://league.playpark.app" target="_blank" rel="noopener" class="footer-link-external">대회관리시스템<iconify-icon icon="solar:arrow-right-up-linear" class="text-sm"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a><a href="https://ppscreen.playpark.app/reserve" target="_blank" rel="noopener" class="footer-link-external">무인 매장 예약<iconify-icon icon="solar:arrow-right-up-linear" class="text-sm"></iconify-icon><span class="sr-only">(새 창에서 열림)</span></a></nav>
       </div>
     </div>
   </footer>
